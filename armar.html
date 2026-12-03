@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Armar los QR</title>
+<style>
+:root{color-scheme:light;--ink:#1b1a17;--mut:#5b574f;--line:#e3dfd6;--soft:#f5f3ee;--az:#1d5bd8;--ro:#cc3324;--oro:#f3c13a}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:32px 18px 64px}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+h2{font-size:24px;line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0}
+.sub{color:var(--mut);margin:0 0 18px;max-width:65ch}
+section{border-top:1px solid var(--line);padding:28px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px}
+label{display:grid;gap:6px;font-weight:600}
+input,textarea{font:16px system-ui,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;width:100%;color:var(--ink);background:#fff}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--oro);outline-offset:1px}
+.az{color:var(--az)}.ro{color:var(--ro)}
+button{font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:#fff}
+button:hover{filter:brightness(.95)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+pre{background:var(--soft);padding:14px;border-radius:10px;font-size:13px;white-space:pre-wrap;word-break:break-all;margin:16px 0 0}
+.msg{font-weight:600;margin-top:14px}
+.msg.err{color:var(--ro)}
+.estado{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--soft);font-weight:600;margin-bottom:16px}
+.qrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px;margin-top:18px}
+.qr{border:4px solid;border-radius:18px;padding:20px;display:grid;justify-items:center;gap:10px;text-align:center}
+.qr.az{border-color:var(--az)}.qr.ro{border-color:var(--ro)}
+.qr strong{font-size:24px}
+.qr .code img,.qr .code canvas{width:220px;height:220px}
+.qr small{color:var(--mut);word-break:break-all}
+[hidden]{display:none!important}
+@media print{
+body *{visibility:hidden}
+.qrs,.qrs *{visibility:visible}
+.qrs{position:absolute;left:0;top:0;width:100%;grid-template-columns:1fr 1fr}
+.qr{break-inside:avoid}
+.qr .code img,.qr .code canvas{width:6cm;height:6cm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Armar los QR</h1>
+<p class="sub">Esta página es para vos, los jugadores no la ven. Sirve para cifrar el mensaje del premio y para imprimir los dos QR.</p>
+
+<section>
+<h2>1. Lugar del premio y claves</h2>
+<p class="sub">Cada teléfono elige un número y recibe esa letra del lugar del premio, así que conviene algo corto. El lugar queda cifrado con cada clave: aunque alguien mire el código de la página, no puede leerlo sin la clave. En las claves no importan las mayúsculas, las tildes ni los espacios.</p>
+<p class="estado" id="estado-actual"></p>
+<div class="grid">
+<label><span class="az">Clave del equipo azul</span><input id="clave-azul" value="PINGUINO" autocomplete="off"></label>
+<label><span class="ro">Clave del equipo rojo</span><input id="clave-roja" value="TIBURON" autocomplete="off"></label>
+</div>
+<label style="margin-top:14px">Dónde está el premio, en pocas palabras<input id="mensaje" placeholder="BAJO LA MESA" autocomplete="off"></label>
+<p class="sub" id="cuenta" style="margin-top:8px"></p>
+<div class="row"><button type="button" class="main" id="generar">Generar secretos.js</button></div>
+<p class="msg" id="aviso" role="status"></p>
+<div id="resultado" hidden>
+<pre id="codigo"></pre>
+<div class="row">
+<button type="button" id="descargar">Descargar secretos.js</button>
+<button type="button" id="copiar">Copiar</button>
+</div>
+<p class="sub" style="margin-top:12px">Reemplazá el archivo secretos.js de la carpeta (o del repositorio) por este.</p>
+</div>
+</section>
+
+<section>
+<h2>2. Probar una clave</h2>
+<p class="sub">Usa el secretos.js que está cargado ahora. Sirve para chequear que lo que subiste a GitHub funcione.</p>
+<div class="grid"><label>Clave<input id="probar-clave" autocomplete="off"></label></div>
+<div class="row"><button type="button" id="probar">Probar</button><a href="azul.html">Abrir la página azul</a><a href="rojo.html">Abrir la página roja</a></div>
+<p class="msg" id="probar-res" role="status"></p>
+<p class="sub" style="margin-top:18px">Cuando probás en una página y elegís un número, ese teléfono queda con esa letra. Para que tu teléfono vuelva a elegir, abrí esta misma página en él y tocá este botón. Si generás un secretos.js nuevo, todos los teléfonos se desbloquean solos.</p>
+<div class="row" style="margin-top:0"><button type="button" id="desbloquear">Desbloquear este teléfono</button></div>
+<p class="msg" id="desbloquear-res" role="status"></p>
+</section>
+
+<section>
+<h2>3. Los QR</h2>
+<p class="sub">Poné la dirección donde quedó la web, por ejemplo tu-usuario.github.io/tesoro. Si abriste esta página desde GitHub, ya viene cargada.</p>
+<div class="grid"><label>Dirección de la web<input id="url" placeholder="tu-usuario.github.io/tesoro" autocomplete="off"></label></div>
+<div class="row"><button type="button" class="main" id="imprimir">Imprimir QR</button></div>
+<p class="msg err" id="qr-error" hidden>No se pudo cargar el generador de QR. Revisá la conexión, o generalos en cualquier página de QR con estas direcciones.</p>
+<div class="qrs">
+<div class="qr az"><strong class="az">Equipo azul</strong><div class="code" id="qr-azul"></div><small id="url-azul"></small></div>
+<div class="qr ro"><strong class="ro">Equipo rojo</strong><div class="code" id="qr-rojo"></div><small id="url-rojo"></small></div>
+</div>
+</section>
+</div>
+
+<script src="cifrado.js"></script>
+<script src="secretos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const cargado = window.SECRETOS || {};
+  $('estado-actual').textContent = cargado.azul && cargado.rojo
+    ? 'secretos.js ya tiene un mensaje cargado'
+    : 'secretos.js todavía está vacío';
+
+  let codigo = '';
+  function letras(t) { return Array.from(t.replace(/\s+/g, '')).length; }
+  function contar() {
+    const n = letras($('mensaje').value);
+    $('cuenta').textContent = n
+      ? n + ' letras: cada equipo necesita ' + n + ' teléfonos con datos.' + (n > 12 ? ' Es mucho: si podés, acortalo.' : '')
+      : 'Cada letra va a un teléfono: con 10 letras, cada equipo necesita 10 teléfonos.';
+  }
+  $('mensaje').addEventListener('input', contar);
+  contar();
+
+  function aviso(texto, error) {
+    $('aviso').textContent = texto;
+    $('aviso').className = error ? 'msg err' : 'msg';
+  }
+
+  $('generar').addEventListener('click', function () {
+    const ca = $('clave-azul').value, cr = $('clave-roja').value;
+    const m = $('mensaje').value.trim();
+    const na = Cifrado.norm(ca), nr = Cifrado.norm(cr);
+    $('resultado').hidden = true;
+    if (!na || !nr) return aviso('Faltan las claves.', true);
+    if (na === nr) return aviso('Las dos claves tienen que ser distintas.', true);
+    const n = letras(m);
+    if (n < 3) return aviso('Escribí el lugar del premio (por lo menos 3 letras).', true);
+    if (n > 16) return aviso('Son ' + n + ' letras: es demasiado. Acortalo a 16 como mucho.', true);
+
+    const s = { azul: Cifrado.cifrar(m, ca), rojo: Cifrado.cifrar(m, cr) };
+    const ok = Cifrado.descifrar(s.azul, ca) === m && Cifrado.descifrar(s.rojo, cr) === m &&
+      Cifrado.descifrar(s.azul, cr) === null && Cifrado.descifrar(s.rojo, ca) === null;
+    if (!ok) return aviso('Algo falló al probarlo. Cambiá alguna clave y generalo de nuevo.', true);
+
+    const hoy = new Date().toLocaleDateString('es-AR');
+    codigo = '// Generado con armar.html el ' + hoy + '. Para cambiar el mensaje o las claves, volvé a generarlo.\n' +
+      'window.SECRETOS = {\n  "azul": "' + s.azul + '",\n  "rojo": "' + s.rojo + '"\n};\n';
+    $('codigo').textContent = codigo;
+    $('resultado').hidden = false;
+    aviso('Listo y probado: ' + na + ' abre solo la página azul y ' + nr + ' solo la roja.');
+  });
+
+  $('descargar').addEventListener('click', function () {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' }));
+    a.download = 'secretos.js';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+
+  $('copiar').addEventListener('click', function () {
+    const b = $('copiar');
+    const listo = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'Copiar'; }, 1600); };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(codigo).then(function () { listo('Copiado'); }, function () { listo('No se pudo copiar'); });
+    } else {
+      listo('No se pudo copiar');
+    }
+  });
+
+  $('probar').addEventListener('click', function () {
+    const c = $('probar-clave').value;
+    const res = $('probar-res');
+    if (!cargado.azul && !cargado.rojo) { res.textContent = 'secretos.js está vacío: primero generalo y reemplazalo.'; return; }
+    const az = cargado.azul ? Cifrado.descifrar(cargado.azul, c) : null;
+    const ro = cargado.rojo ? Cifrado.descifrar(cargado.rojo, c) : null;
+    if (az !== null) res.textContent = 'Abre la página azul. El lugar es: ' + az + ' (' + letras(az) + ' letras).';
+    else if (ro !== null) res.textContent = 'Abre la página roja. El lugar es: ' + ro + ' (' + letras(ro) + ' letras).';
+    else res.textContent = 'Esa clave no abre ninguna de las dos páginas.';
+  });
+
+  $('desbloquear').addEventListener('click', function () {
+    try {
+      localStorage.removeItem('tesoro-azul');
+      localStorage.removeItem('tesoro-rojo');
+      $('desbloquear-res').textContent = 'Listo: este teléfono puede volver a elegir número en las dos páginas.';
+    } catch (e) {
+      $('desbloquear-res').textContent = 'No se pudo: este navegador no deja guardar datos.';
+    }
+  });
+
+  function base() {
+    let v = $('url').value.trim();
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    v = v.replace(/[^\/]*\.html$/i, '');
+    if (!v.endsWith('/')) v += '/';
+    return v;
+  }
+
+  function dibujar() {
+    const b = base();
+    const hayLib = typeof QRCode !== 'undefined';
+    $('qr-error').hidden = hayLib || !b;
+    ['azul', 'rojo'].forEach(function (e) {
+      const el = $('qr-' + e);
+      el.innerHTML = '';
+      $('url-' + e).textContent = b ? b + e + '.html' : 'Falta la dirección';
+      if (b && hayLib) {
+        new QRCode(el, { text: b + e + '.html', width: 440, height: 440, correctLevel: QRCode.CorrectLevel.M });
+      }
+    });
+  }
+
+  if (/^https?:$/.test(location.protocol)) $('url').value = new URL('./', location.href).href;
+  let t;
+  $('url').addEventListener('input', function () { clearTimeout(t); t = setTimeout(dibujar, 300); });
+  $('imprimir').addEventListener('click', function () { window.print(); });
+  dibujar();
+})();
+</script>
+</body>
+</html>

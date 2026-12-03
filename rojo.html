@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#cc3324">
+<title>Equipo rojo</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="rojo" data-equipo="rojo">
+<main>
+  <svg class="candado" viewBox="0 -24 120 174" aria-hidden="true">
+    <ellipse cx="60" cy="144" rx="44" ry="5" fill="#000" opacity=".2"/>
+    <g class="arco"><path d="M32 72V46a28 28 0 0 1 56 0v26" fill="none" stroke="#fff" stroke-width="13"/></g>
+    <rect x="12" y="66" width="96" height="74" rx="14" fill="#fff"/>
+    <path d="M60 66h34a14 14 0 0 1 14 14v46a14 14 0 0 1-14 14H60z" fill="#000" opacity=".08"/>
+    <circle cx="60" cy="96" r="9" fill="var(--c)"/>
+    <rect x="56" y="98" width="8" height="22" rx="3" fill="var(--c)"/>
+  </svg>
+  <p class="equipo">Equipo rojo</p>
+  <h1 id="titulo">Esta caja está cerrada</h1>
+  <p class="ayuda" id="ayuda">Escriban la clave que encontraron en su botella.</p>
+
+  <form id="form" autocomplete="off">
+    <label for="clave" class="sr">Clave</label>
+    <input id="clave" name="clave" placeholder="Clave" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button type="submit">Abrir</button>
+    <p id="error" role="status" aria-live="polite"></p>
+  </form>
+
+  <section id="elegir" hidden>
+    <p class="ayuda">El lugar del premio tiene <b data-total></b> letras y cada teléfono recibe una. Pónganse de acuerdo: cada número lo elige una sola persona.</p>
+    <div class="botones" id="botones"></div>
+    <div class="confirmar" id="confirmar" hidden>
+      <p>¿Elegís el <b id="conf-num"></b>? Después no se puede cambiar.</p>
+      <button type="button" id="si">Sí, es el mío</button>
+      <button type="button" id="no" class="otro">Elegir otro</button>
+    </div>
+  </section>
+
+  <section id="letra" hidden>
+    <p class="grande" id="grande"></p>
+    <p class="patron" id="patron"></p>
+    <p class="corran">Junten los teléfonos del 1 al <span data-total></span> y lean dónde está el premio. ¡Corran, que el otro equipo también lo busca!</p>
+    <p class="nota">Este teléfono ya eligió su letra y no la puede cambiar.</p>
+  </section>
+</main>
+<script src="cifrado.js"></script>
+<script src="secretos.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
