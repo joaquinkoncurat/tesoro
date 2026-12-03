@@ -47,7 +47,8 @@
   </section>
 </main>
 <script src="cifrado.js"></script>
-<script src="secretos.js"></script>
+<!-- secretos.js siempre fresco: si cambiás el premio, nadie se queda con la versión vieja guardada -->
+<script>document.write('<script src="secretos.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="juego.js"></script>
 </body>
 </html>
