@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1d5bd8">
 <title>Equipo azul</title>
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body class="azul" data-equipo="azul">
 <main>
@@ -19,15 +19,8 @@
     <rect x="56" y="98" width="8" height="22" rx="3" fill="var(--c)"/>
   </svg>
   <p class="equipo">Equipo azul</p>
-  <h1 id="titulo">Esta caja está cerrada</h1>
-  <p class="ayuda" id="ayuda">Escriban la clave que encontraron en su botella.</p>
-
-  <form id="form" autocomplete="off">
-    <label for="clave" class="sr">Clave</label>
-    <input id="clave" name="clave" placeholder="Clave" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
-    <button type="submit">Abrir</button>
-    <p id="error" role="status" aria-live="polite"></p>
-  </form>
+  <h1 id="titulo">Elegí tu número</h1>
+  <p class="ayuda" id="aviso" hidden>Todavía no cargaste el lugar del premio: generalo con armar.html.</p>
 
   <section id="elegir" hidden>
     <p class="ayuda">El lugar del premio tiene <b data-total></b> letras y cada teléfono recibe una. Pónganse de acuerdo: cada número lo elige una sola persona.</p>
@@ -46,9 +39,9 @@
     <p class="nota">Este teléfono ya eligió su letra y no la puede cambiar.</p>
   </section>
 </main>
-<script src="cifrado.js"></script>
+<script src="cifrado.js?v=3"></script>
 <!-- secretos.js siempre fresco: si cambiás el premio, nadie se queda con la versión vieja guardada -->
 <script>document.write('<script src="secretos.js?v=' + Date.now() + '"><\/script>');</script>
-<script src="juego.js"></script>
+<script src="juego.js?v=3"></script>
 </body>
 </html>

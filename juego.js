@@ -1,14 +1,11 @@
 // Lógica de azul.html y rojo.html:
-// 1) piden la clave, 2) cada teléfono elige un número, 3) ese teléfono muestra su letra y no puede cambiarla.
+// al entrar, cada teléfono elige un número y recibe esa letra del lugar del premio, sin poder cambiarla.
 (function () {
   const equipo = document.body.dataset.equipo;
   const main = document.querySelector('main');
   const $ = function (id) { return document.getElementById(id); };
-  const form = $('form');
-  const input = $('clave');
-  const error = $('error');
   const titulo = $('titulo');
-  const ayuda = $('ayuda');
+  const aviso = $('aviso');
   const elegir = $('elegir');
   const botones = $('botones');
   const confirmar = $('confirmar');
@@ -19,16 +16,8 @@
   // Si se genera un secretos.js nuevo, las elecciones viejas dejan de valer.
   const firma = secreto.slice(0, 24);
 
-  const errores = [
-    'Clave incorrecta. El cumpleañero no aprueba esa respuesta.',
-    'Frío, frío. Revisen la nota de la botella.',
-    'Nop. Y el otro equipo sigue avanzando.',
-    'Esa no es. ¿Seguro que es la nota de su botella?'
-  ];
-  let intentos = 0;
   let chars = [];  // la frase, letra por letra (con espacios)
   let slots = [];  // posición de cada letra en chars, sin contar espacios
-  let clave = '';
   let elegido = 0;
 
   function leer() {
@@ -45,15 +34,13 @@
     document.querySelectorAll('[data-total]').forEach(function (el) { el.textContent = slots.length; });
   }
 
+  // El candado se abre un instante después de cargar, para que se vea la animación.
   function abrir() {
-    main.classList.add('abierto');
-    form.hidden = true;
-    ayuda.hidden = true;
+    setTimeout(function () { main.classList.add('abierto'); }, 250);
   }
 
   function mostrarElegir() {
-    abrir();
-    titulo.textContent = '¡Clave correcta!';
+    titulo.textContent = 'Elegí tu número';
     botones.innerHTML = '';
     slots.forEach(function (_, k) {
       const b = document.createElement('button');
@@ -72,10 +59,10 @@
     botones.hidden = false;
     confirmar.hidden = true;
     elegir.hidden = false;
+    abrir();
   }
 
   function mostrarLetra(n) {
-    abrir();
     elegir.hidden = true;
     titulo.textContent = 'Sos la letra ' + n + ' de ' + slots.length;
     const pos = slots[n - 1];
@@ -107,10 +94,11 @@
     });
     patron.appendChild(palabra);
     pantallaLetra.hidden = false;
+    abrir();
   }
 
   $('si').addEventListener('click', function () {
-    guardar({ firma: firma, clave: clave, n: elegido });
+    guardar({ firma: firma, n: elegido });
     mostrarLetra(elegido);
   });
   $('no').addEventListener('click', function () {
@@ -118,43 +106,18 @@
     botones.hidden = false;
   });
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!Cifrado.norm(input.value)) {
-      input.focus();
-      return;
-    }
-    if (!secreto) {
-      error.textContent = 'Todavía no cargaste el lugar del premio: generalo con armar.html.';
-      return;
-    }
-
-    const texto = Cifrado.descifrar(secreto, input.value);
-    if (texto === null) {
-      error.textContent = errores[intentos % errores.length];
-      intentos++;
-      main.classList.remove('mal');
-      void main.offsetWidth; // reinicia la animación
-      main.classList.add('mal');
-      input.select();
-      return;
-    }
-
-    clave = Cifrado.norm(input.value);
-    input.blur();
-    error.textContent = '';
-    preparar(texto);
-    mostrarElegir();
-  });
-
-  // Si este teléfono ya eligió, va directo a su letra: no se puede volver a elegir.
+  // Arranque: sin clave, entra directo.
+  const texto = secreto ? Cifrado.descifrar(secreto, equipo) : null;
+  if (texto === null) {
+    titulo.textContent = 'Falta cargar el premio';
+    aviso.hidden = false;
+    return;
+  }
+  preparar(texto);
   const previo = leer();
-  if (secreto && previo && previo.firma === firma) {
-    const texto = Cifrado.descifrar(secreto, previo.clave);
-    if (texto !== null) {
-      clave = previo.clave;
-      preparar(texto);
-      if (previo.n >= 1 && previo.n <= slots.length) mostrarLetra(previo.n);
-    }
+  if (previo && previo.firma === firma && previo.n >= 1 && previo.n <= slots.length) {
+    mostrarLetra(previo.n);  // este teléfono ya eligió: no puede volver a elegir
+  } else {
+    mostrarElegir();
   }
 })();

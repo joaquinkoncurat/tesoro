@@ -17,9 +17,8 @@ p{margin:0}
 section{border-top:1px solid var(--line);padding:28px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px}
 label{display:grid;gap:6px;font-weight:600}
-input,textarea{font:16px system-ui,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;width:100%;color:var(--ink);background:#fff}
-textarea{min-height:90px;resize:vertical}
-input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--oro);outline-offset:1px}
+input{font:16px system-ui,sans-serif;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-height:44px;width:100%;color:var(--ink);background:#fff}
+input:focus,button:focus-visible{outline:3px solid var(--oro);outline-offset:1px}
 .az{color:var(--az)}.ro{color:var(--ro)}
 button{font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
 button.main{background:var(--ink);color:#fff}
@@ -48,17 +47,13 @@ body *{visibility:hidden}
 <body>
 <div class="wrap">
 <h1>Armar los QR</h1>
-<p class="sub">Esta página es para vos, los jugadores no la ven. Sirve para cifrar el mensaje del premio y para imprimir los dos QR.</p>
+<p class="sub">Esta página es para vos, los jugadores no la ven. Sirve para cargar el lugar del premio y para imprimir los dos QR.</p>
 
 <section>
-<h2>1. Lugar del premio y claves</h2>
-<p class="sub">Cada teléfono elige un número y recibe esa letra del lugar del premio, así que conviene algo corto. El lugar queda cifrado con cada clave: aunque alguien mire el código de la página, no puede leerlo sin la clave. En las claves no importan las mayúsculas, las tildes ni los espacios.</p>
+<h2>1. Lugar del premio</h2>
+<p class="sub">Cada teléfono elige un número y recibe esa letra del lugar, así que conviene algo corto. Queda cifrado: mirando el código de la página no se lee a simple vista.</p>
 <p class="estado" id="estado-actual"></p>
-<div class="grid">
-<label><span class="az">Clave del equipo azul</span><input id="clave-azul" value="PINGUINO" autocomplete="off"></label>
-<label><span class="ro">Clave del equipo rojo</span><input id="clave-roja" value="TIBURON" autocomplete="off"></label>
-</div>
-<label style="margin-top:14px">Dónde está el premio, en pocas palabras<input id="mensaje" placeholder="BAJO LA MESA" autocomplete="off"></label>
+<label>Dónde está el premio, en pocas palabras<input id="mensaje" placeholder="EN EL ASADOR" autocomplete="off"></label>
 <p class="sub" id="cuenta" style="margin-top:8px"></p>
 <div class="row"><button type="button" class="main" id="generar">Generar secretos.js</button></div>
 <p class="msg" id="aviso" role="status"></p>
@@ -68,17 +63,14 @@ body *{visibility:hidden}
 <button type="button" id="descargar">Descargar secretos.js</button>
 <button type="button" id="copiar">Copiar</button>
 </div>
-<p class="sub" style="margin-top:12px">Reemplazá el archivo secretos.js de la carpeta (o del repositorio) por este.</p>
+<p class="sub" style="margin-top:12px">Reemplazá el archivo secretos.js de la carpeta o del repositorio por este.</p>
 </div>
 </section>
 
 <section>
-<h2>2. Probar una clave</h2>
-<p class="sub">Usa el secretos.js que está cargado ahora. Sirve para chequear que lo que subiste a GitHub funcione.</p>
-<div class="grid"><label>Clave<input id="probar-clave" autocomplete="off"></label></div>
-<div class="row"><button type="button" id="probar">Probar</button><a href="azul.html">Abrir la página azul</a><a href="rojo.html">Abrir la página roja</a></div>
-<p class="msg" id="probar-res" role="status"></p>
-<p class="sub" style="margin-top:18px">Cuando probás en una página y elegís un número, ese teléfono queda con esa letra. Para que tu teléfono vuelva a elegir, abrí esta misma página en él y tocá este botón. Si generás un secretos.js nuevo, todos los teléfonos se desbloquean solos.</p>
+<h2>2. Probar y desbloquear</h2>
+<div class="row" style="margin-top:0"><a href="azul.html">Abrir la página azul</a><a href="rojo.html">Abrir la página roja</a></div>
+<p class="sub" style="margin-top:18px">Cuando probás y elegís un número, tu teléfono queda con esa letra. Para que vuelva a elegir, abrí esta misma página en él y tocá este botón. Si generás un secretos.js nuevo, todos los teléfonos se desbloquean solos.</p>
 <div class="row" style="margin-top:0"><button type="button" id="desbloquear">Desbloquear este teléfono</button></div>
 <p class="msg" id="desbloquear-res" role="status"></p>
 </section>
@@ -96,15 +88,17 @@ body *{visibility:hidden}
 </section>
 </div>
 
-<script src="cifrado.js"></script>
+<script src="cifrado.js?v=3"></script>
 <script>document.write('<script src="secretos.js?v=' + Date.now() + '"><\/script>');</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (function () {
   const $ = function (id) { return document.getElementById(id); };
   const cargado = window.SECRETOS || {};
-  $('estado-actual').textContent = cargado.azul && cargado.rojo
-    ? 'secretos.js ya tiene un mensaje cargado'
+  const az = cargado.azul ? Cifrado.descifrar(cargado.azul, 'azul') : null;
+  const ro = cargado.rojo ? Cifrado.descifrar(cargado.rojo, 'rojo') : null;
+  $('estado-actual').textContent = az !== null && ro !== null
+    ? 'Cargado ahora: ' + (az === ro ? az : 'azul "' + az + '", rojo "' + ro + '"')
     : 'secretos.js todavía está vacío';
 
   let codigo = '';
@@ -124,27 +118,23 @@ body *{visibility:hidden}
   }
 
   $('generar').addEventListener('click', function () {
-    const ca = $('clave-azul').value, cr = $('clave-roja').value;
     const m = $('mensaje').value.trim();
-    const na = Cifrado.norm(ca), nr = Cifrado.norm(cr);
     $('resultado').hidden = true;
-    if (!na || !nr) return aviso('Faltan las claves.', true);
-    if (na === nr) return aviso('Las dos claves tienen que ser distintas.', true);
     const n = letras(m);
     if (n < 3) return aviso('Escribí el lugar del premio (por lo menos 3 letras).', true);
     if (n > 16) return aviso('Son ' + n + ' letras: es demasiado. Acortalo a 16 como mucho.', true);
 
-    const s = { azul: Cifrado.cifrar(m, ca), rojo: Cifrado.cifrar(m, cr) };
-    const ok = Cifrado.descifrar(s.azul, ca) === m && Cifrado.descifrar(s.rojo, cr) === m &&
-      Cifrado.descifrar(s.azul, cr) === null && Cifrado.descifrar(s.rojo, ca) === null;
-    if (!ok) return aviso('Algo falló al probarlo. Cambiá alguna clave y generalo de nuevo.', true);
+    const s = { azul: Cifrado.cifrar(m, 'azul'), rojo: Cifrado.cifrar(m, 'rojo') };
+    if (Cifrado.descifrar(s.azul, 'azul') !== m || Cifrado.descifrar(s.rojo, 'rojo') !== m) {
+      return aviso('Algo falló al probarlo. Generalo de nuevo.', true);
+    }
 
     const hoy = new Date().toLocaleDateString('es-AR');
-    codigo = '// Generado con armar.html el ' + hoy + '. Para cambiar el mensaje o las claves, volvé a generarlo.\n' +
+    codigo = '// Generado con armar.html el ' + hoy + '. Para cambiar el lugar, volvé a generarlo.\n' +
       'window.SECRETOS = {\n  "azul": "' + s.azul + '",\n  "rojo": "' + s.rojo + '"\n};\n';
     $('codigo').textContent = codigo;
     $('resultado').hidden = false;
-    aviso('Listo y probado: ' + na + ' abre solo la página azul y ' + nr + ' solo la roja.');
+    aviso('Listo: las dos páginas van a repartir "' + m.toUpperCase() + '" en ' + n + ' teléfonos.');
   });
 
   $('descargar').addEventListener('click', function () {
@@ -164,17 +154,6 @@ body *{visibility:hidden}
     } else {
       listo('No se pudo copiar');
     }
-  });
-
-  $('probar').addEventListener('click', function () {
-    const c = $('probar-clave').value;
-    const res = $('probar-res');
-    if (!cargado.azul && !cargado.rojo) { res.textContent = 'secretos.js está vacío: primero generalo y reemplazalo.'; return; }
-    const az = cargado.azul ? Cifrado.descifrar(cargado.azul, c) : null;
-    const ro = cargado.rojo ? Cifrado.descifrar(cargado.rojo, c) : null;
-    if (az !== null) res.textContent = 'Abre la página azul. El lugar es: ' + az + ' (' + letras(az) + ' letras).';
-    else if (ro !== null) res.textContent = 'Abre la página roja. El lugar es: ' + ro + ' (' + letras(ro) + ' letras).';
-    else res.textContent = 'Esa clave no abre ninguna de las dos páginas.';
   });
 
   $('desbloquear').addEventListener('click', function () {

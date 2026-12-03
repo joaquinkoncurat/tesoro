@@ -1,5 +1,5 @@
-// Generado con armar.html el 3/12/2026. Para cambiar el mensaje o las claves, volvé a generarlo.
+// Generado con armar.html el 3/12/2026. Para cambiar el lugar, volvé a generarlo.
 window.SECRETOS = {
-  "azul": "WhFYxXajZkvQ7Ogk1EZ+",
-  "rojo": "EmPKDNYpltxn6fjWrPi7"
+  "azul": "F5El+qbfGvSEfkjtE8ab",
+  "rojo": "nwlejNi8u8Z8OJ7UtMCZ"
 };
